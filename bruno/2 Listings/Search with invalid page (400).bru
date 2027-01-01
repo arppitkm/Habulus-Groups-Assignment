@@ -1,0 +1,26 @@
+meta {
+  name: Search with invalid page (400)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/listings?pageNumber=0
+  body: none
+  auth: none
+}
+
+params:query {
+  pageNumber: 0
+}
+
+tests {
+  test("is rejected with a message per field", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.errors.PageNumber).to.have.length(1);
+  });
+}
+
+docs {
+  Out-of-range or unknown parameter values return 400 with one message per field.
+}

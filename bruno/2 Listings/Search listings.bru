@@ -1,0 +1,45 @@
+meta {
+  name: Search listings
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/listings?city=miami&maxPrice=5000000&status=Active&amenityIds=1&amenityIds=3&sort=PriceAsc&pageNumber=1&pageSize=9
+  body: none
+  auth: none
+}
+
+params:query {
+  city: miami
+  maxPrice: 5000000
+  status: Active
+  amenityIds: 1
+  amenityIds: 3
+  sort: PriceAsc
+  pageNumber: 1
+  pageSize: 9
+}
+
+tests {
+  test("returns only listings that match every filter", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalCount).to.be.a("number");
+    res.body.items.forEach((l) => {
+      expect(l.city).to.equal("Miami");
+      expect(l.askingPrice).to.be.at.most(5000000);
+      expect(l.amenities.map((a) => a.id)).to.include.members([1, 3]);
+    });
+  });
+}
+
+docs {
+  Public. All filters are optional and combine with AND. Filtering, sorting and paging run in SQL.
+
+  - `city`: part of the name, ignoring case
+  - `maxPrice`: inclusive
+  - `status`: Active or Sold
+  - `amenityIds`: repeat it for several; a listing must have all of them
+  - `sort`: Newest (default), PriceAsc or PriceDesc
+  - `pageNumber` from 1, `pageSize` 1 to 100
+}
