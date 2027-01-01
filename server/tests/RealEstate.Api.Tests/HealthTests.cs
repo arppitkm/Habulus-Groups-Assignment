@@ -1,14 +1,13 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace RealEstate.Api.Tests;
 
-public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class HealthTests(ApiFactory api)
 {
     [Fact]
-    public async Task Health_endpoint_reports_ok()
+    public async Task Health_endpoint_reports_ok_when_the_database_is_reachable()
     {
-        var response = await factory.CreateClient().GetAsync("/health", TestContext.Current.CancellationToken);
+        var response = await api.CreateClient().GetAsync("/health", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
