@@ -1,0 +1,28 @@
+meta {
+  name: City summary
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/analytics/summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+tests {
+  test("returns one row per city", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.map((c) => c.city)).to.include.members(["Los Angeles", "Miami", "New York"]);
+    res.body.forEach((c) => expect(c).to.have.all.keys("city", "activeListings", "soldListings", "averageOfferAmount"));
+  });
+}
+
+docs {
+  Agent only. One row per city: Active listings, Sold listings and the average offer.
+  The average covers all offers whatever their status, and is null for a city without offers.
+}

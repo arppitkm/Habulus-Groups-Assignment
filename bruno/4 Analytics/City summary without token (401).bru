@@ -1,0 +1,21 @@
+meta {
+  name: City summary without token (401)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/analytics/summary
+  body: none
+  auth: none
+}
+
+tests {
+  test("is refused without a token", function () {
+    expect(res.status).to.equal(401);
+  });
+}
+
+docs {
+  No token gives 401. A Buyer token gives 403.
+}
