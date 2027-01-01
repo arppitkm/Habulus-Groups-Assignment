@@ -22,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) => options.UseNp
         ?? throw new InvalidOperationException("Set the ConnectionStrings:Default setting.")));
 
 builder.Services.AddScoped<ListingService>();
+builder.Services.AddScoped<OfferService>();
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])

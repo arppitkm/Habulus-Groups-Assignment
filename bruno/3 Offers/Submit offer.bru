@@ -1,0 +1,38 @@
+meta {
+  name: Submit offer
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/listings/{{offerListingId}}/offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{buyerToken}}
+}
+
+body:json {
+  {
+    "offerAmount": 1900000
+  }
+}
+
+script:post-response {
+  bru.setVar("offerId", res.body.id);
+}
+
+tests {
+  test("creates a Pending offer for the logged-in buyer", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.status).to.equal("Pending");
+    expect(res.body.buyerName).to.equal("Alex");
+  });
+}
+
+docs {
+  Buyer only. The buyer name comes from the token, not from the body. Saves `offerId`.
+  Returns 409 when the listing is Sold or this buyer already has a Pending offer on it.
+}

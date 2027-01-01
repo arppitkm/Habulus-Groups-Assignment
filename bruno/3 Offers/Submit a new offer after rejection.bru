@@ -1,0 +1,35 @@
+meta {
+  name: Submit a new offer after rejection
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/listings/{{offerListingId}}/offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{buyerToken}}
+}
+
+body:json {
+  {
+    "offerAmount": 1980000
+  }
+}
+
+script:post-response {
+  bru.setVar("offerId", res.body.id);
+}
+
+tests {
+  test("creates a new Pending offer", function () {
+    expect(res.status).to.equal(201);
+  });
+}
+
+docs {
+  After a rejection the buyer can bid again. Saves the new `offerId`.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: Create a listing for offers
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/listings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+body:json {
+  {
+    "title": "Bruno Offer Demo",
+    "city": "Los Angeles",
+    "askingPrice": 2000000,
+    "amenityIds": [1, 3]
+  }
+}
+
+script:post-response {
+  bru.setVar("offerListingId", res.body.id);
+}
+
+tests {
+  test("creates the listing", function () {
+    expect(res.status).to.equal(201);
+  });
+}
+
+docs {
+  Creates a fresh listing so this folder can run again and again. Saves `offerListingId`.
+}

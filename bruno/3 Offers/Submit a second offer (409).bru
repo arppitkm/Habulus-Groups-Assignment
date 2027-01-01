@@ -1,0 +1,31 @@
+meta {
+  name: Submit a second offer (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/listings/{{offerListingId}}/offers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{buyerToken}}
+}
+
+body:json {
+  {
+    "offerAmount": 1950000
+  }
+}
+
+tests {
+  test("is refused while the first offer is pending", function () {
+    expect(res.status).to.equal(409);
+  });
+}
+
+docs {
+  A buyer can have one Pending offer per listing.
+}
