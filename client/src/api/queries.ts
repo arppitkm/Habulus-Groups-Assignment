@@ -34,19 +34,26 @@ export function useAmenities() {
   });
 }
 
-export function useListings(filters: ListingFilters, pageSize: number) {
+/** How often the Agent workspace looks for new offers. */
+const LIVE = 15_000;
+
+export function useListings(filters: ListingFilters, pageSize: number, { live = false } = {}) {
   const search = toSearchParams(filters, pageSize);
   return useQuery({
     queryKey: ['listings', search],
     queryFn: ({ signal }) => request<Page<ListingSummary>>(`/api/listings?${search}`, { signal }),
     placeholderData: keepPreviousData, // Keep the old results on screen while the next ones load.
+    refetchInterval: live && LIVE,
   });
 }
 
-export function useListing(id: number) {
+/** `fresh` ignores the cache when the component opens, so an edit starts from the latest version. */
+export function useListing(id: number, { live = false, fresh = false } = {}) {
   return useQuery({
     queryKey: ['listing', id],
     queryFn: ({ signal }) => request<ListingDetails>(`/api/listings/${id}`, { signal }),
+    refetchInterval: live && LIVE,
+    refetchOnMount: fresh ? 'always' : true,
   });
 }
 
@@ -54,6 +61,7 @@ export function useCitySummary() {
   return useQuery({
     queryKey: ['summary'],
     queryFn: ({ signal }) => request<CitySummary[]>('/api/analytics/summary', { signal }),
+    refetchInterval: LIVE,
   });
 }
 

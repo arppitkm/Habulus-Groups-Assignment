@@ -9,6 +9,7 @@ import { ToastProvider } from './components/Toast';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/buyer.css';
+import './styles/agent.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
