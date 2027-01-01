@@ -1,0 +1,36 @@
+meta {
+  name: Update with a stale version (409)
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/listings/{{listingId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+body:json {
+  {
+    "title": "Lost update",
+    "city": "Miami",
+    "askingPrice": 1,
+    "amenityIds": [],
+    "version": {{listingVersion}}
+  }
+}
+
+tests {
+  test("is refused as a conflict", function () {
+    expect(res.status).to.equal(409);
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}
+
+docs {
+  Sends the version from before the previous update, like a second agent with an old copy open.
+}

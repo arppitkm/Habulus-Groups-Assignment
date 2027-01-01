@@ -1,0 +1,25 @@
+meta {
+  name: Delete listing
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/listings/{{listingId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+tests {
+  test("deletes the listing", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Agent only. Returns 409 when the listing is Sold or still has Pending offers.
+}

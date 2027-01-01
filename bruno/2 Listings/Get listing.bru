@@ -1,0 +1,23 @@
+meta {
+  name: Get listing
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/listings/{{listingId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns the listing with amenities and offers", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.amenities).to.be.an("array");
+    expect(res.body.offers).to.be.an("array");
+  });
+}
+
+docs {
+  Public. Returns the listing with its amenities and its offers, oldest offer first.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: Update listing
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/listings/{{listingId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+body:json {
+  {
+    "title": "Bruno Test Residence (updated)",
+    "city": "Miami",
+    "askingPrice": 1195000,
+    "amenityIds": [2, 5],
+    "version": {{listingVersion}}
+  }
+}
+
+tests {
+  test("updates the fields and raises the version", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.version).to.equal(2);
+    expect(res.body.amenities.map((a) => a.name)).to.eql(["Gym", "Balcony"]);
+  });
+}
+
+docs {
+  Agent only. Send the `version` you loaded. Amenities are replaced by the list you send.
+  Returns 400 when the listing is Sold and 409 when the version is out of date.
+}
