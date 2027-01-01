@@ -21,8 +21,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Database = $"habulus_test_{Guid.NewGuid():N}",
     }.ConnectionString;
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("ConnectionStrings:Default", _connectionString);
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
+        .UseSetting("ConnectionStrings:Default", _connectionString)
+        .UseSetting("Logging:LogLevel:Default", "Warning");
 
     public async ValueTask InitializeAsync()
     {

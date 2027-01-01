@@ -10,4 +10,7 @@ public static class FieldLimits
 
     public const double MinMoney = 1;
     public const double MaxMoney = 1_000_000_000;
+
+    /// <summary>PostgreSQL text cannot hold a NUL character, and no name or title needs control characters.</summary>
+    public const string NoControlCharacters = @"\P{Cc}*";
 }

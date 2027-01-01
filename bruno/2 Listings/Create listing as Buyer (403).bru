@@ -1,0 +1,34 @@
+meta {
+  name: Create listing as Buyer (403)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/listings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{buyerToken}}
+}
+
+body:json {
+  {
+    "title": "Not allowed",
+    "city": "Miami",
+    "askingPrice": 1000000,
+    "amenityIds": []
+  }
+}
+
+tests {
+  test("is forbidden for buyers", function () {
+    expect(res.status).to.equal(403);
+  });
+}
+
+docs {
+  A Buyer token is valid but has the wrong role, so the answer is 403. Without any token it is 401.
+}

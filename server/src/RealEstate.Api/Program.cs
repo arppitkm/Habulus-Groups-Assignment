@@ -4,6 +4,7 @@ using RealEstate.Api;
 using RealEstate.Api.Auth;
 using RealEstate.Api.Data;
 using RealEstate.Api.Errors;
+using RealEstate.Api.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,8 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddDbContext<AppDbContext>((services, options) => options.UseNpgsql(
     services.GetRequiredService<IConfiguration>().GetConnectionString("Default")
         ?? throw new InvalidOperationException("Set the ConnectionStrings:Default setting.")));
+
+builder.Services.AddScoped<ListingService>();
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])

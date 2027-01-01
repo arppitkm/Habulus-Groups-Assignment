@@ -1,0 +1,43 @@
+meta {
+  name: Create listing
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/listings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+body:json {
+  {
+    "title": "Bruno Test Residence",
+    "city": "Miami",
+    "askingPrice": 1250000,
+    "amenityIds": [1, 2]
+  }
+}
+
+script:post-response {
+  bru.setVar("listingId", res.body.id);
+  bru.setVar("listingVersion", res.body.version);
+}
+
+tests {
+  test("creates an Active listing at version 1", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.status).to.equal("Active");
+    expect(res.body.version).to.equal(1);
+    expect(res.body.amenities).to.have.length(2);
+  });
+}
+
+docs {
+  Agent only. Creates an Active listing and saves its id as `listingId` and its version as `listingVersion`.
+  Amenity ids: 1 Pool, 2 Gym, 3 Parking, 4 EV Charger, 5 Balcony.
+}
