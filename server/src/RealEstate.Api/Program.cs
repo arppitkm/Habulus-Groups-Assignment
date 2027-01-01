@@ -1,11 +1,19 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Api;
+using RealEstate.Api.Auth;
 using RealEstate.Api.Data;
+using RealEstate.Api.Errors;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddApiDocs();
+builder.Services.AddJwtAuth();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
 builder.Services.AddDbContext<AppDbContext>((services, options) => options.UseNpgsql(
@@ -19,12 +27,15 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 var app = builder.Build();
 
-// Turn unhandled exceptions and bare status codes (404, 405...) into RFC 7807 bodies.
+// Turn exceptions and bare status codes (401, 403, 404...) into RFC 7807 bodies.
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
+app.MapControllers();
 app.MapHealthChecks("/health");
 
 if (app.Environment.IsDevelopment())
