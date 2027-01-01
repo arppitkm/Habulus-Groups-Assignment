@@ -9,6 +9,7 @@ public static class OpenApiSetup
         services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {
             document.Info.Title = "Real Estate Listing & Offer API";
+            document.Info.Description = "All amounts are in Indian Rupees (INR). All times are in UTC.";
             document.Components ??= new OpenApiComponents();
             document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
             document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme

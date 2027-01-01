@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/api/listings?city=miami&maxPrice=5000000&status=Active&amenityIds=1&amenityIds=3&sort=PriceAsc&pageNumber=1&pageSize=9
+  url: {{baseUrl}}/api/listings?city=mumbai&maxPrice=250000000&status=Active&amenityIds=1&amenityIds=3&sort=PriceAsc&pageNumber=1&pageSize=9
   body: none
   auth: none
 }
 
 params:query {
-  city: miami
-  maxPrice: 5000000
+  city: mumbai
+  maxPrice: 250000000
   status: Active
   amenityIds: 1
   amenityIds: 3
@@ -26,8 +26,8 @@ tests {
     expect(res.status).to.equal(200);
     expect(res.body.totalCount).to.be.a("number");
     res.body.items.forEach((l) => {
-      expect(l.city).to.equal("Miami");
-      expect(l.askingPrice).to.be.at.most(5000000);
+      expect(l.city).to.equal("Mumbai");
+      expect(l.askingPrice).to.be.at.most(250000000);
       expect(l.amenities.map((a) => a.id)).to.include.members([1, 3]);
     });
   });

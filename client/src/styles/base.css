@@ -1,0 +1,216 @@
+/* Bodoni Moda and Hanken Grotesk have no rupee sign. These two close relatives supply only that character. */
+@font-face {
+  font-family: 'Rupee Display';
+  src: url('@fontsource-variable/libre-bodoni/files/libre-bodoni-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+
+@font-face {
+  font-family: 'Rupee Text';
+  src: url('@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+
+:root {
+  --pine-950: #0c1f1c;
+  --pine-900: #12302b;
+  --pine-800: #1b4039;
+  --pine-600: #2c6459;
+  --brass-300: #dfc08c;
+  --brass-500: #b88d4c;
+  --brass-700: #7e5a26;
+  --stone-0: #ffffff;
+  --stone-50: #f5f7f5;
+  --stone-100: #e9edea;
+  --stone-300: #cbd3ce;
+  --stone-500: #76857f;
+  --stone-600: #55635e;
+  --ink: #12211d;
+  --rose-50: #fbf0ee;
+  --rose-700: #97322f;
+  --lamp: #ffd88c;
+
+  --display: 'Bodoni Moda Variable', 'Rupee Display', 'Bodoni 72', Didot, Georgia, serif;
+  --text: 'Hanken Grotesk Variable', 'Rupee Text', 'Helvetica Neue', Arial, sans-serif;
+
+  --radius: 4px;
+  --shadow: 0 1px 2px rgb(12 31 28 / 0.06), 0 12px 32px -12px rgb(12 31 28 / 0.18);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--stone-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+/* The page behind an open dialog must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h2 {
+  font-variation-settings: 'opsz' 20;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass-500);
+  outline-offset: 3px;
+}
+
+.page-width {
+  width: min(1240px, 100% - 2 * clamp(1rem, 4vw, 3rem));
+  margin-inline: auto;
+}
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.muted {
+  color: var(--stone-600);
+}
+
+.price {
+  font-family: var(--display);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+  /* Bodoni's hairlines fade at this size. The small optical size draws them thicker. */
+  font-variation-settings: 'opsz' 11;
+}
+
+.price.large {
+  font-size: 2.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--stone-0);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
