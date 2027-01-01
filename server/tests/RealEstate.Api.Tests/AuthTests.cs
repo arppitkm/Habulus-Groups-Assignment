@@ -28,6 +28,7 @@ public class AuthTests(ApiFactory api)
     [InlineData("""{ "userName": "Aarav" }""")]
     [InlineData("""{ "userName": "   ", "role": "Buyer" }""")]
     [InlineData("""{ "role": "Buyer" }""")]
+    [InlineData("""{ "userName": "\u200B\u2060", "role": "Buyer" }""")] // Invisible characters only.
     [InlineData("not json")]
     [InlineData("")]
     public async Task Login_rejects_bad_input_with_problem_details(string body)

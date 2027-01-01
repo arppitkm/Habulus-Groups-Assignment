@@ -7,7 +7,7 @@ namespace RealEstate.Api.Contracts;
 public record LoginRequest(
     [Required(ErrorMessage = "Enter a user name.")]
     [StringLength(FieldLimits.UserNameLength, ErrorMessage = "The user name can have at most {1} characters.")]
-    [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The user name contains characters that are not allowed.")]
+    [RegularExpression(FieldLimits.ReadableText, ErrorMessage = "The user name needs at least one letter or number and no control characters.")]
     string UserName,
 
     [Required(ErrorMessage = "Choose a role: Buyer or Agent.")]

@@ -35,7 +35,7 @@ export function CreateListing({ onClose }: { onClose: () => void }) {
 }
 
 export function EditListing({ id, onClose }: { id: number; onClose: () => void }) {
-  const latest = useListing(id, { fresh: true });
+  const latest = useListing(id);
   const update = useUpdateListing(id);
   const toast = useToast();
 

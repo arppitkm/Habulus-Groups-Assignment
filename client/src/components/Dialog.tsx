@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
+import { useLayoutEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -18,7 +18,9 @@ export function Dialog({ title, onClose, children, size = 'medium', cover, close
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
-  useEffect(() => {
+  // A layout effect, because its cleanup runs while the dialog is still in the page. Only then can close()
+  // give the focus back to the button that opened it.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();

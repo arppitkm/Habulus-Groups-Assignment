@@ -228,6 +228,10 @@
   font-size: 0.875rem;
 }
 
+.offer .sentence::first-letter {
+  text-transform: uppercase;
+}
+
 .offer-actions {
   display: flex;
   justify-content: flex-end;
@@ -242,10 +246,10 @@
 
 @media (max-width: 1000px) {
   .row-main {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-columns: 96px minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'art title status'
-      'art price actions';
+      'art title title status'
+      'art price actions actions';
     gap: 0.5rem 1.25rem;
   }
 

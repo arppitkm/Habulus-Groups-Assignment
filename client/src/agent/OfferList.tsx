@@ -5,11 +5,11 @@ import { Dialog } from '../components/Dialog';
 import { ErrorNote } from '../components/ErrorNote';
 import { StatusTag } from '../components/StatusTag';
 import { useToast } from '../components/Toast';
-import { money, moment, moneyInWords, plural } from '../lib/format';
+import { comparedToAsking, money, moment, moneyInWords, plural } from '../lib/format';
 
 /** Offers on one listing, oldest first. The API sorts them by CreatedAt. */
 export function OfferList({ listingId }: { listingId: number }) {
-  const { data: listing, error, refetch } = useListing(listingId, { live: true });
+  const { data: listing, error, refetch } = useListing(listingId);
   const reject = useRejectOffer();
   const toast = useToast();
   const [accepting, setAccepting] = useState<Offer | null>(null);
@@ -38,8 +38,8 @@ export function OfferList({ listingId }: { listingId: number }) {
             </div>
             <div>
               <strong className="amount">{money(offer.offerAmount)}</strong>
-              <p className="muted">
-                {difference(offer.offerAmount, listing.askingPrice)}
+              <p className="muted sentence">
+                {comparedToAsking(offer.offerAmount, listing.askingPrice)}
                 {offer.status === 'Pending' && offer.offerAmount === highest && ', highest pending'}
               </p>
             </div>
@@ -104,10 +104,4 @@ function AcceptDialog({ offer, listing, onClose }: { offer: Offer; listing: List
       </div>
     </Dialog>
   );
-}
-
-function difference(offer: number, asking: number): string {
-  if (offer === asking) return 'At asking price';
-  const percent = Math.max(0.1, Math.abs((offer / asking - 1) * 100));
-  return `${percent.toLocaleString('en-IN', { maximumFractionDigits: 1 })}% ${offer < asking ? 'below' : 'above'} asking price`;
 }

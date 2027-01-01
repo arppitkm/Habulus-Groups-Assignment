@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { request } from './client';
 import type {
   Amenity,
@@ -34,7 +35,7 @@ export function useAmenities() {
   });
 }
 
-/** How often the Agent workspace looks for new offers. */
+/** How often open offers and the Agent workspace are refreshed. */
 const LIVE = 15_000;
 
 export function useListings(filters: ListingFilters, pageSize: number, { live = false } = {}) {
@@ -47,13 +48,16 @@ export function useListings(filters: ListingFilters, pageSize: number, { live = 
   });
 }
 
-/** `fresh` ignores the cache when the component opens, so an edit starts from the latest version. */
-export function useListing(id: number, { live = false, fresh = false } = {}) {
+/**
+ * One listing with its offers. Always loaded again when opened and refreshed while open: a buyer should see
+ * the agent's answer, and an edit has to start from the latest version.
+ */
+export function useListing(id: number) {
   return useQuery({
     queryKey: ['listing', id],
     queryFn: ({ signal }) => request<ListingDetails>(`/api/listings/${id}`, { signal }),
-    refetchInterval: live && LIVE,
-    refetchOnMount: fresh ? 'always' : true,
+    refetchInterval: LIVE,
+    refetchOnMount: 'always',
   });
 }
 
@@ -68,11 +72,23 @@ export function useCitySummary() {
 /** After any write, including a failed one, refresh what is on screen. A 409 means our copy was out of date. */
 function useWrite<TInput, TResult>(write: (input: TInput) => Promise<TResult>) {
   const queryClient = useQueryClient();
-  return useMutation({
+  const sending = useRef(false);
+  const mutation = useMutation({
     mutationFn: write,
-    onSettled: () =>
-      Promise.all(['listings', 'listing', 'summary'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    onSettled: () => {
+      sending.current = false;
+      // Not awaited: the refreshed listing can replace the form that is still waiting to confirm its own success.
+      for (const key of ['listings', 'listing', 'summary']) void queryClient.invalidateQueries({ queryKey: [key] });
+    },
   });
+
+  // Buttons are disabled while `isPending`, but that takes one render. A fast double click lands before it and would send twice.
+  const mutate = (...args: Parameters<typeof mutation.mutate>) => {
+    if (sending.current) return;
+    sending.current = true;
+    mutation.mutate(...args);
+  };
+  return { ...mutation, mutate };
 }
 
 export const useSubmitOffer = (listingId: number) =>

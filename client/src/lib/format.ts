@@ -14,6 +14,14 @@ export function moneyInWords(amount: number): string {
   return money(amount);
 }
 
+/** "5% below the asking price". */
+export function comparedToAsking(offer: number, asking: number): string {
+  if (offer === asking) return 'the same as the asking price';
+  const percent = Math.abs((offer / asking - 1) * 100);
+  const size = percent < 0.1 ? 'less than 0.1%' : `${percent.toLocaleString('en-IN', { maximumFractionDigits: 1 })}%`;
+  return `${size} ${offer < asking ? 'below' : 'above'} the asking price`;
+}
+
 /** The API sends UTC. These show the reader's own time zone. */
 export const day = (iso: string) => dateOnly.format(new Date(iso));
 export const moment = (iso: string) => dateTime.format(new Date(iso));

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { pageNumbers } from '../components/Pagination';
-import { cleanMoney, groupDigits, money, moneyInWords } from './format';
+import { cleanMoney, comparedToAsking, groupDigits, money, moneyInWords } from './format';
 import { formatFilters, noFilters, parseFilters } from './useUrlFilters';
+
+it.each([
+  [100, 100, 'the same as the asking price'],
+  [95, 100, '5% below the asking price'],
+  [112.5, 100, '12.5% above the asking price'],
+  [99.99, 100, 'less than 0.1% below the asking price'],
+])('compares an offer of %d with an asking price of %d', (offer, asking, text) => {
+  expect(comparedToAsking(offer, asking)).toBe(text);
+});
 
 describe('money', () => {
   it.each([
