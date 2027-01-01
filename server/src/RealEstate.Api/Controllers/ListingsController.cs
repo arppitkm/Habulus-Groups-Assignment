@@ -12,6 +12,14 @@ namespace RealEstate.Api.Controllers;
 [Authorize(Roles = Roles.Agent)]
 public class ListingsController(ListingService listings) : ControllerBase
 {
+    /// <summary>Searches listings. Returns one page and the total number of matches.</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    [ProducesResponseType<PagedResult<ListingSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public Task<PagedResult<ListingSummaryDto>> Search([FromQuery] ListingSearchQuery query, CancellationToken cancellationToken) =>
+        listings.SearchAsync(query, cancellationToken);
+
     /// <summary>Returns a listing with its amenities and its offers, oldest offer first.</summary>
     [HttpGet("{id:int}")]
     [AllowAnonymous]

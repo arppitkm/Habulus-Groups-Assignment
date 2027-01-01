@@ -8,6 +8,61 @@ namespace RealEstate.Api.Services;
 
 public class ListingService(AppDbContext db)
 {
+    /// <summary>Filters, sorts, counts and pages in SQL. Only the requested page reaches the application.</summary>
+    public async Task<PagedResult<ListingSummaryDto>> SearchAsync(ListingSearchQuery search, CancellationToken cancellationToken)
+    {
+        var query = db.Listings.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search.City))
+        {
+            query = query.Where(l => EF.Functions.ILike(l.City, $"%{EscapeLike(search.City.Trim())}%", "\\"));
+        }
+
+        if (search.MaxPrice is { } maxPrice)
+        {
+            query = query.Where(l => l.AskingPrice <= maxPrice);
+        }
+
+        if (search.Status is { } status)
+        {
+            query = query.Where(l => l.Status == status);
+        }
+
+        // "Has ALL selected amenities": one EXISTS per amenity, combined with AND. A single
+        // ids.Contains(a.Id) would mean "has ANY of them".
+        foreach (var amenityId in search.AmenityIds.Distinct())
+        {
+            query = query.Where(l => l.Amenities.Any(a => a.Id == amenityId));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Id breaks ties. Without it, rows with equal prices could repeat or go missing between pages.
+        var sorted = search.Sort switch
+        {
+            ListingSort.PriceAsc => query.OrderBy(l => l.AskingPrice).ThenBy(l => l.Id),
+            ListingSort.PriceDesc => query.OrderByDescending(l => l.AskingPrice).ThenBy(l => l.Id),
+            _ => query.OrderByDescending(l => l.CreatedAt).ThenByDescending(l => l.Id),
+        };
+
+        var items = await sorted
+            .Skip((search.PageNumber - 1) * search.PageSize)
+            .Take(search.PageSize)
+            .Select(l => new ListingSummaryDto(
+                l.Id,
+                l.Title,
+                l.City,
+                l.AskingPrice,
+                l.Status,
+                l.CreatedAt,
+                l.Version,
+                l.Offers.Count(o => o.Status == OfferStatus.Pending),
+                l.Amenities.OrderBy(a => a.Id).Select(a => new AmenityDto(a.Id, a.Name)).ToList()))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<ListingSummaryDto>(items, search.PageNumber, search.PageSize, totalCount);
+    }
+
     public async Task<ListingDetailsDto> GetAsync(int id, CancellationToken cancellationToken)
     {
         // Split query: joining amenities and offers in one statement would return amenities x offers rows.
@@ -136,4 +191,8 @@ public class ListingService(AppDbContext db)
             .Select(l => l.City)
             .FirstOrDefaultAsync(cancellationToken) ?? name;
     }
+
+    /// <summary>Makes % and _ in the user's text match literally instead of acting as wildcards.</summary>
+    private static string EscapeLike(string text) =>
+        text.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }
