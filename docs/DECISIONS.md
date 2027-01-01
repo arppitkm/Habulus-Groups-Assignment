@@ -150,7 +150,7 @@ UPDATE "Offers"   SET "Status" = 'Rejected'           WHERE "ListingId" = @id AN
   they would pass even if the concurrency code were broken.
 - **The concurrency tests send requests at the same time** and then check the data, not only the status codes.
 - **CI runs both test suites and starts the Docker setup** for every pull request.
-- **Ten pull requests, one topic each.** `main` has a short history in which every step works.
+- **One topic per pull request.** `main` has a short history in which every step works.
 - **Migrations run when the API starts**, so the reviewer needs no extra command.
 
 ## Known limits

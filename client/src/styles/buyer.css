@@ -28,6 +28,7 @@
 
 .hero-art {
   position: relative;
+  overflow: hidden;
   min-height: 340px;
   background: var(--pine-900);
 }
@@ -35,6 +36,7 @@
 .hero-art > svg {
   position: absolute;
   inset: 0;
+  overflow: visible;
   width: 100%;
   height: 100%;
 }

@@ -13,11 +13,11 @@ type Kind = 'tower' | 'villa' | 'townhouse' | 'loft' | 'modern';
 
 const scenes: Record<string, Scene> = {
   coast: { sky: ['#3b3a68', '#bf6a7c', '#f7c592'], far: '#8a5f86', near: '#6b5080', ground: '#1f2c3c', trees: '#1a2733', horizon: 'sea' },
-  metropolis: { sky: ['#14213c', '#4c6190', '#e9b189'], far: '#54658e', near: '#33446a', ground: '#101a2b', trees: '#16263a', horizon: 'skyline' },
-  hills: { sky: ['#5e4468', '#db8862', '#fbe0a8'], far: '#b0705f', near: '#7c4b58', ground: '#2c222d', trees: '#2a2733', horizon: 'hills' },
-  lake: { sky: ['#23505c', '#7fb0b0', '#efe3c4'], far: '#6f9a9c', near: '#3f6c74', ground: '#15333a', trees: '#16343a', horizon: 'hills' },
+  metropolis: { sky: ['#14213c', '#4c6190', '#e9b189'], far: '#77758d', near: '#33446a', ground: '#101a2b', trees: '#16263a', horizon: 'skyline' },
+  hills: { sky: ['#5e4468', '#db8862', '#fbe0a8'], far: '#bc7c66', near: '#7c4b58', ground: '#2c222d', trees: '#2a2733', horizon: 'hills' },
+  lake: { sky: ['#23505c', '#7fb0b0', '#efe3c4'], far: '#7ea4a2', near: '#3f6c74', ground: '#15333a', trees: '#16343a', horizon: 'hills' },
 };
-const night: Scene = { sky: ['#1b2827', '#32443f', '#5d6e69'], far: '#3f504c', near: '#2e3e3a', ground: '#151f1d', trees: '#1a2624', horizon: 'hills' };
+const night: Scene = { sky: ['#1b2827', '#32443f', '#5d6e69'], far: '#42534f', near: '#2e3e3a', ground: '#151f1d', trees: '#1a2624', horizon: 'hills' };
 
 const knownCities: Record<string, keyof typeof scenes> = {
   mumbai: 'coast',
@@ -57,7 +57,7 @@ function kindOf(title: string, seed: number): Kind {
 
 interface Props {
   listing: { id: number; title: string; city: string; status: ListingStatus; amenities: Amenity[] };
-  /** Shows more sky and ground around the building, for wide frames. */
+  /** For frames of any shape: always shows the whole building, and the scenery continues up to the edges. */
   wide?: boolean;
 }
 
@@ -77,13 +77,14 @@ export function ResidenceArt({ listing, wide = false }: Props) {
 
   return (
     <svg
-      viewBox={wide ? '-36 -36 472 315' : '0 0 400 300'}
-      preserveAspectRatio="xMidYMax slice"
+      // "slice" fills the frame and may crop. "meet" always fits this area, and the CSS lets the rest overflow.
+      viewBox={wide ? '44 -36 312 315' : '0 0 400 300'}
+      preserveAspectRatio={wide ? 'xMidYMax meet' : 'xMidYMax slice'}
       role="img"
       aria-label={`Illustration of ${listing.title}${sold ? ', sold' : ''}`}
     >
       <defs>
-        <linearGradient id={`${uid}sky`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}sky`} gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="300">
           <stop offset="0" stopColor={scene.sky[0]} />
           <stop offset=".55" stopColor={scene.sky[1]} />
           <stop offset=".85" stopColor={scene.sky[2]} />
@@ -102,10 +103,15 @@ export function ResidenceArt({ listing, wide = false }: Props) {
         </radialGradient>
       </defs>
 
-      <rect x="-40" y="-60" width="480" height="360" fill={`url(#${uid}sky)`} />
+      <rect x="-520" y="-400" width="1440" height="700" fill={`url(#${uid}sky)`} />
       <circle cx={sunX} cy={sold ? 62 : 150} r={sold ? 15 : 24} fill={sold ? '#c9d3ce' : '#ffe9bd'} opacity={sold ? 0.75 : 0.9} />
-      <Horizon scene={scene} random={random} />
-      <rect x="-40" y="238" width="480" height="62" fill={scene.ground} />
+      <g id={`${uid}horizon`}>
+        <Horizon scene={scene} random={random} />
+      </g>
+      {/* Mirrored copies on both sides, so hills and houses line up. They overlap a little, or a thin line would show. */}
+      {wide && <use href={`#${uid}horizon`} transform="translate(-78 0) scale(-1 1)" />}
+      {wide && <use href={`#${uid}horizon`} transform="translate(878 0) scale(-1 1)" />}
+      <rect x="-520" y="238" width="1440" height="62" fill={scene.ground} />
       <Trees scene={scene} city={city} random={random} />
       <g>
         {kind === 'tower' && <Tower {...draw} shade={`url(#${uid}shade)`} />}
@@ -151,7 +157,7 @@ function Horizon({ scene, random }: { scene: Scene; random: () => number }) {
     };
     return (
       <g>
-        <g opacity=".7">{layer(scene.far, 50, 90)}</g>
+        {layer(scene.far, 50, 90)}
         {layer(scene.near, 24, 56)}
       </g>
     );
@@ -161,7 +167,7 @@ function Horizon({ scene, random }: { scene: Scene; random: () => number }) {
     `M-40 240V${top + random() * sway}Q60 ${top - random() * sway} 120 ${top + random() * sway}T240 ${top + random() * sway}T440 ${top - random() * sway}V240z`;
   return (
     <g>
-      <path d={ridge(178, 22)} fill={scene.far} opacity=".8" />
+      <path d={ridge(178, 22)} fill={scene.far} />
       <path d={ridge(206, 16)} fill={scene.near} />
     </g>
   );
