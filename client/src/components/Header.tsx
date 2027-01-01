@@ -2,12 +2,14 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Role, Session } from '../api/types';
+import { useLogin } from '../lib/useSession';
 import { Dialog } from './Dialog';
+import { ErrorNote } from './ErrorNote';
 
 interface Props {
   session: Session | null;
   switching: Role | null;
-  onSwitch: (role: Role, name?: string) => Promise<void>;
+  onSwitch: (role: Role) => void;
 }
 
 const roles: Role[] = ['Buyer', 'Agent'];
@@ -34,35 +36,25 @@ export function Header({ session, switching, onSwitch }: Props) {
           <legend className="visually-hidden">View the app as</legend>
           {roles.map((role) => (
             <label key={role} data-active={active === role}>
-              <input type="radio" name="role" checked={active === role} onChange={() => void onSwitch(role)} />
+              <input type="radio" name="role" checked={active === role} onChange={() => onSwitch(role)} />
               {role}
             </label>
           ))}
         </fieldset>
       </div>
 
-      {renaming && session && (
-        <RenameDialog
-          session={session}
-          onClose={() => setRenaming(false)}
-          onSave={async (name) => {
-            await onSwitch(session.role, name);
-            setRenaming(false);
-          }}
-        />
-      )}
+      {renaming && session && <RenameDialog session={session} onClose={() => setRenaming(false)} />}
     </header>
   );
 }
 
-function RenameDialog({ session, onClose, onSave }: { session: Session; onClose: () => void; onSave: (name: string) => Promise<void> }) {
+function RenameDialog({ session, onClose }: { session: Session; onClose: () => void }) {
   const [name, setName] = useState(session.userName);
-  const [saving, setSaving] = useState(false);
+  const { mutate, isPending, error } = useLogin();
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setSaving(true);
-    await onSave(name.trim());
+    mutate({ role: session.role, name: name.trim() }, { onSuccess: onClose });
   };
 
   return (
@@ -77,12 +69,13 @@ function RenameDialog({ session, onClose, onSave }: { session: Session; onClose:
               : 'Shown while you work as an agent.'}
           </small>
         </label>
+        {error && <ErrorNote error={error} />}
         <div className="actions">
           <button type="button" className="button quiet" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="button" disabled={saving || !name.trim()}>
-            {saving ? 'Saving…' : 'Save name'}
+          <button type="submit" className="button" disabled={isPending || !name.trim()}>
+            {isPending ? 'Saving…' : 'Save name'}
           </button>
         </div>
       </form>

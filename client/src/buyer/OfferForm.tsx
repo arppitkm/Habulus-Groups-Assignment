@@ -5,7 +5,7 @@ import type { ListingDetails } from '../api/types';
 import { ErrorNote } from '../components/ErrorNote';
 import { MoneyInput } from '../components/MoneyInput';
 import { useToast } from '../components/Toast';
-import { groupDigits, money, moneyInWords } from '../lib/format';
+import { comparedToAsking, groupDigits, money, moneyInWords } from '../lib/format';
 
 const suggestions = [
   { label: 'Asking price', factor: 1 },
@@ -63,9 +63,5 @@ export function OfferForm({ listing, buyerName, onSent }: { listing: ListingDeta
 }
 
 function compare(offer: number, asking: number): string {
-  if (!offer) return `The asking price is ${money(asking)}.`;
-  const percent = Math.abs((offer / asking - 1) * 100);
-  if (offer === asking) return `${moneyInWords(offer)}, the same as the asking price.`;
-  const size = percent < 0.1 ? 'less than 0.1%' : `${percent.toLocaleString('en-IN', { maximumFractionDigits: 1 })}%`;
-  return `${moneyInWords(offer)}, ${size} ${offer < asking ? 'below' : 'above'} the asking price.`;
+  return offer ? `${moneyInWords(offer)}, ${comparedToAsking(offer, asking)}.` : `The asking price is ${money(asking)}.`;
 }

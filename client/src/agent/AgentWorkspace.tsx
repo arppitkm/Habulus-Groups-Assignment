@@ -72,8 +72,8 @@ export function AgentWorkspace() {
         </search>
 
         {error && !data && <ErrorNote error={error} onRetry={() => void refetch()} />}
-        {isPending && <div className="loading-block" />}
-        {data?.totalCount === 0 && (
+        {(isPending || (isPlaceholderData && data.items.length === 0)) && <div className="loading-block" />}
+        {data?.totalCount === 0 && !isPlaceholderData && (
           <div className="empty">
             <h3>{filtered ? 'No listings match these filters' : 'No listings yet'}</h3>
             <p>{filtered ? 'Try another city or status.' : 'Create your first listing and buyers can send offers right away.'}</p>

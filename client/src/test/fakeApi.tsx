@@ -13,7 +13,8 @@ export interface Call {
   token: string | null;
 }
 
-type Reply = { status?: number; body?: unknown };
+/** `delay` in milliseconds, for tests that depend on which answer arrives first. */
+type Reply = { status?: number; body?: unknown; delay?: number };
 
 /** Replaces fetch. Returns the list of calls, so tests can check what was really sent. */
 export function fakeApi(reply: (call: Call) => Reply | undefined): Call[] {
@@ -28,8 +29,9 @@ export function fakeApi(reply: (call: Call) => Reply | undefined): Call[] {
       token: new Headers(init.headers).get('Authorization')?.replace('Bearer ', '') ?? null,
     };
     calls.push(call);
-    const { status = 200, body = {} } = reply(call) ?? { status: 404, body: { title: 'Not found', detail: call.path } };
-    return Promise.resolve(new Response(status === 204 ? null : JSON.stringify(body), { status }));
+    const { status = 200, body = {}, delay = 0 }: Reply = reply(call) ?? { status: 404, body: { title: 'Not found', detail: call.path } };
+    const response = new Response(status === 204 ? null : JSON.stringify(body), { status });
+    return delay ? new Promise((resolve) => setTimeout(() => resolve(response), delay)) : Promise.resolve(response);
   });
   return calls;
 }

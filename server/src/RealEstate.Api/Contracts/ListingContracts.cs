@@ -21,12 +21,12 @@ public record ListingDetailsDto(
 public record CreateListingRequest(
     [Required(ErrorMessage = "Enter a title.")]
     [StringLength(FieldLimits.TitleLength, ErrorMessage = "The title can have at most {1} characters.")]
-    [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The title contains characters that are not allowed.")]
+    [RegularExpression(FieldLimits.ReadableText, ErrorMessage = "The title needs at least one letter or number and no control characters.")]
     string Title,
 
     [Required(ErrorMessage = "Enter a city.")]
     [StringLength(FieldLimits.CityLength, ErrorMessage = "The city can have at most {1} characters.")]
-    [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The city contains characters that are not allowed.")]
+    [RegularExpression(FieldLimits.ReadableText, ErrorMessage = "The city needs at least one letter or number and no control characters.")]
     string City,
 
     [Required(ErrorMessage = "Enter an asking price.")]
@@ -39,12 +39,12 @@ public record CreateListingRequest(
 public record UpdateListingRequest(
     [Required(ErrorMessage = "Enter a title.")]
     [StringLength(FieldLimits.TitleLength, ErrorMessage = "The title can have at most {1} characters.")]
-    [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The title contains characters that are not allowed.")]
+    [RegularExpression(FieldLimits.ReadableText, ErrorMessage = "The title needs at least one letter or number and no control characters.")]
     string Title,
 
     [Required(ErrorMessage = "Enter a city.")]
     [StringLength(FieldLimits.CityLength, ErrorMessage = "The city can have at most {1} characters.")]
-    [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The city contains characters that are not allowed.")]
+    [RegularExpression(FieldLimits.ReadableText, ErrorMessage = "The city needs at least one letter or number and no control characters.")]
     string City,
 
     [Required(ErrorMessage = "Enter an asking price.")]

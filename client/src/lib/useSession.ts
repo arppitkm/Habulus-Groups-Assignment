@@ -21,12 +21,15 @@ function saveName(role: Role, name: string) {
   sessionStorage.setItem(NAMES_KEY, JSON.stringify(names));
 }
 
-export function useSession() {
-  const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
-  const { mutate, mutateAsync, variables, isPending, error } = useMutation({
+export const useLogin = () =>
+  useMutation({
     mutationFn: ({ role, name = savedName(role) }: { role: Role; name?: string }) => login(name, role),
     onSuccess: (next) => saveName(next.role, next.userName),
   });
+
+export function useSession() {
+  const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
+  const { mutate, variables, isPending, error } = useLogin();
 
   // First visit: start as a buyer, so the app is useful right away.
   useEffect(() => {
@@ -38,10 +41,7 @@ export function useSession() {
     error,
     /** The role being logged in to right now, or null. */
     switching: isPending ? variables.role : null,
-    /** Resolves when the login has finished. A failure is reported through `error`. */
-    switchTo: (role: Role, name?: string) => mutateAsync({ role, name }).then(noop, noop),
+    switchTo: (role: Role) => mutate({ role }),
     retry: () => mutate({ role: variables?.role ?? 'Buyer' }),
   };
 }
-
-const noop = () => {};

@@ -50,8 +50,8 @@ export function BuyerWorkspace({ buyerName }: { buyerName: string }) {
         </div>
 
         {error && !data && <ErrorNote error={error} onRetry={() => void refetch()} />}
-        {isPending && <CardSkeletons />}
-        {data?.items.length === 0 && data.totalCount === 0 && (
+        {(isPending || (isPlaceholderData && data.items.length === 0)) && <CardSkeletons />}
+        {data?.totalCount === 0 && !isPlaceholderData && (
           <div className="empty">
             <h3>No homes match this search</h3>
             <p>A home must have every amenity you select. Try removing one, or raise the maximum price.</p>

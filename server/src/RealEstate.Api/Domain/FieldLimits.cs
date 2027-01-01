@@ -16,4 +16,7 @@ public static class FieldLimits
 
     /// <summary>PostgreSQL text cannot hold a NUL character, and no name or title needs control characters.</summary>
     public const string NoControlCharacters = @"\P{Cc}*";
+
+    /// <summary>Also needs a letter or digit, so text that only contains invisible characters is refused.</summary>
+    public const string ReadableText = @"^\P{Cc}*[\p{L}\p{N}]\P{Cc}*$";
 }

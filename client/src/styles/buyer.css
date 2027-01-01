@@ -42,7 +42,7 @@
 .just-listed {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   max-width: 30rem;
   margin-top: 0.5rem;
   padding: 1rem 0;
@@ -56,6 +56,7 @@
   display: grid;
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .just-listed small {
@@ -64,7 +65,11 @@
 }
 
 .just-listed strong {
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .just-listed .price {
@@ -76,8 +81,11 @@
   transition: translate 0.25s var(--ease);
 }
 
-.just-listed:hover > svg {
-  translate: 4px 0;
+/* Touch screens keep :hover after a tap, which would leave the arrow shifted. */
+@media (hover: hover) {
+  .just-listed:hover > svg {
+    translate: 4px 0;
+  }
 }
 
 /* Filters ---------------------------------------------------------------------------------------- */
