@@ -1,3 +1,4 @@
+import { AgentWorkspace } from './agent/AgentWorkspace';
 import { Header } from './components/Header';
 import { ErrorNote } from './components/ErrorNote';
 import { BuyerWorkspace } from './buyer/BuyerWorkspace';
@@ -19,11 +20,7 @@ export function App() {
           </div>
         )}
         {session?.role === 'Buyer' && <BuyerWorkspace buyerName={session.userName} />}
-        {session?.role === 'Agent' && (
-          <div className="page-width start-error">
-            <p>The Agent workspace comes next.</p>
-          </div>
-        )}
+        {session?.role === 'Agent' && <AgentWorkspace />}
       </main>
       <footer className="footer">
         <div className="page-width">
