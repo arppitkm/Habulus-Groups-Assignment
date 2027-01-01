@@ -1,0 +1,25 @@
+meta {
+  name: Delete a sold listing (409)
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/listings/{{offerListingId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+tests {
+  test("is refused", function () {
+    expect(res.status).to.equal(409);
+  });
+}
+
+docs {
+  Sold listings are kept.
+}

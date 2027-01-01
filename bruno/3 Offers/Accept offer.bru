@@ -1,0 +1,29 @@
+meta {
+  name: Accept offer
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/offers/{{offerId}}/accept
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+tests {
+  test("sells the listing", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("Sold");
+    expect(res.body.offers.filter((o) => o.status === "Accepted")).to.have.length(1);
+    expect(res.body.offers.filter((o) => o.status === "Pending")).to.have.length(0);
+  });
+}
+
+docs {
+  Agent only. In one transaction: the offer becomes Accepted, the listing becomes Sold and every other
+  Pending offer becomes Rejected. Returns the updated listing. If another agent was faster, returns 409.
+}

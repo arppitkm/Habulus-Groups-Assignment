@@ -1,0 +1,26 @@
+meta {
+  name: Accept again (409)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/offers/{{offerId}}/accept
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentToken}}
+}
+
+tests {
+  test("is refused", function () {
+    expect(res.status).to.equal(409);
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}
+
+docs {
+  The offer is already resolved, so a second accept is refused.
+}
