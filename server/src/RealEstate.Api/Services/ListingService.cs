@@ -181,7 +181,7 @@ public class ListingService(AppDbContext db)
             : throw ApiException.BadRequest("Unknown amenity", $"These amenity ids do not exist: {string.Join(", ", unknown)}.");
     }
 
-    /// <summary>Reuses the spelling already in the database, so "miami" does not become a second city in the summary.</summary>
+    /// <summary>Reuses the spelling already in the database, so "mumbai" does not become a second city in the summary.</summary>
     private async Task<string> ResolveCityAsync(string city, CancellationToken cancellationToken)
     {
         var name = city.Trim();

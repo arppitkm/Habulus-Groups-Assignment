@@ -18,7 +18,7 @@ public class ListingSearchQuery
     [RegularExpression(FieldLimits.NoControlCharacters, ErrorMessage = "The city contains characters that are not allowed.")]
     public string? City { get; set; }
 
-    [Range(0, FieldLimits.MaxMoney, ErrorMessage = "The maximum price must be between {1} and {2}.")]
+    [Range(0, FieldLimits.MaxMoney, ErrorMessage = "The maximum price must be between ₹0 and ₹1,000 crore.")]
     public decimal? MaxPrice { get; set; }
 
     public ListingStatus? Status { get; set; }

@@ -30,7 +30,7 @@ public record CreateListingRequest(
     string City,
 
     [Required(ErrorMessage = "Enter an asking price.")]
-    [Range(FieldLimits.MinMoney, FieldLimits.MaxMoney, ErrorMessage = "The asking price must be between {1} and {2}.")]
+    [Range(FieldLimits.MinMoney, FieldLimits.MaxMoney, ErrorMessage = "The asking price must be between ₹1 and ₹1,000 crore.")]
     decimal? AskingPrice,
 
     IReadOnlyList<int>? AmenityIds);
@@ -48,7 +48,7 @@ public record UpdateListingRequest(
     string City,
 
     [Required(ErrorMessage = "Enter an asking price.")]
-    [Range(FieldLimits.MinMoney, FieldLimits.MaxMoney, ErrorMessage = "The asking price must be between {1} and {2}.")]
+    [Range(FieldLimits.MinMoney, FieldLimits.MaxMoney, ErrorMessage = "The asking price must be between ₹1 and ₹1,000 crore.")]
     decimal? AskingPrice,
 
     IReadOnlyList<int>? AmenityIds,

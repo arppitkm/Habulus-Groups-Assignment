@@ -11,7 +11,7 @@ public class OfferTests(ApiFactory api)
     private async Task<ListingDetailsDto> CreateListingAsync(params string[] buyers)
     {
         var agent = await api.CreateClientAsync("Agent");
-        var response = await agent.PostAsJsonAsync("/api/listings", new { title = "Lake House", city = "Chicago", askingPrice = 1_000_000 });
+        var response = await agent.PostAsJsonAsync("/api/listings", new { title = "Lake House", city = "Chennai", askingPrice = 1_000_000 });
         var listing = await response.ReadAsync<ListingDetailsDto>();
         foreach (var buyer in buyers)
         {
@@ -31,13 +31,13 @@ public class OfferTests(ApiFactory api)
     public async Task Buyer_submits_an_offer_under_the_name_in_the_token()
     {
         var listing = await CreateListingAsync();
-        var buyer = await api.CreateClientAsync("Buyer", "Alex");
+        var buyer = await api.CreateClientAsync("Buyer", "Aarav");
 
         var response = await buyer.PostAsJsonAsync($"/api/listings/{listing.Id}/offers", new { offerAmount = 950_000, buyerName = "Somebody Else" });
         var offer = await response.ReadAsync<OfferDto>();
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(("Alex", 950_000m, OfferStatus.Pending), (offer.BuyerName, offer.OfferAmount, offer.Status));
+        Assert.Equal(("Aarav", 950_000m, OfferStatus.Pending), (offer.BuyerName, offer.OfferAmount, offer.Status));
         Assert.Equal(DateTime.UtcNow, offer.CreatedAt, TimeSpan.FromMinutes(1));
         Assert.Equal(offer, Assert.Single((await GetListingAsync(listing.Id)).Offers));
     }
@@ -45,7 +45,7 @@ public class OfferTests(ApiFactory api)
     [Fact]
     public async Task Offer_endpoints_check_the_role()
     {
-        var listing = await CreateListingAsync("Alex");
+        var listing = await CreateListingAsync("Aarav");
         var (anonymous, buyer, agent) = (api.CreateClient(), await api.CreateClientAsync("Buyer"), await api.CreateClientAsync("Agent"));
         var offerId = listing.Offers[0].Id;
 
@@ -59,7 +59,7 @@ public class OfferTests(ApiFactory api)
     [InlineData("{}")]
     [InlineData("""{ "offerAmount": 0 }""")]
     [InlineData("""{ "offerAmount": -1 }""")]
-    [InlineData("""{ "offerAmount": 1000000001 }""")]
+    [InlineData("""{ "offerAmount": 10000000001 }""")]
     [InlineData("""{ "offerAmount": "lots" }""")]
     public async Task Invalid_amounts_are_rejected(string body)
     {
@@ -73,13 +73,13 @@ public class OfferTests(ApiFactory api)
     [Fact]
     public async Task A_buyer_has_at_most_one_pending_offer_per_listing()
     {
-        var listing = await CreateListingAsync("Alex");
+        var listing = await CreateListingAsync("Aarav");
         var agent = await api.CreateClientAsync("Agent");
 
-        await (await SubmitAsync(listing.Id, "ALEX")).ShouldBeProblemAsync(HttpStatusCode.Conflict); // Same buyer, other casing.
-        (await SubmitAsync(listing.Id, "Maria")).EnsureSuccessStatusCode();
+        await (await SubmitAsync(listing.Id, "AARAV")).ShouldBeProblemAsync(HttpStatusCode.Conflict); // Same buyer, other casing.
+        (await SubmitAsync(listing.Id, "Meera")).EnsureSuccessStatusCode();
         (await agent.PatchAsync($"/api/offers/{listing.Offers[0].Id}/reject", null)).EnsureSuccessStatusCode();
-        (await SubmitAsync(listing.Id, "Alex", 980_000)).EnsureSuccessStatusCode(); // Free to bid again after a rejection.
+        (await SubmitAsync(listing.Id, "Aarav", 980_000)).EnsureSuccessStatusCode(); // Free to bid again after a rejection.
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class OfferTests(ApiFactory api)
     {
         var listing = await CreateListingAsync();
 
-        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => SubmitAsync(listing.Id, "Alex")));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => SubmitAsync(listing.Id, "Aarav")));
 
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
         Assert.Equal(7, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
@@ -98,8 +98,8 @@ public class OfferTests(ApiFactory api)
     [Fact]
     public async Task Accepting_an_offer_sells_the_listing_and_rejects_the_other_pending_offers()
     {
-        var listing = await CreateListingAsync("Alex", "Maria", "Sam");
-        var other = await CreateListingAsync("Alex");
+        var listing = await CreateListingAsync("Aarav", "Meera", "Kabir");
+        var other = await CreateListingAsync("Aarav");
         var agent = await api.CreateClientAsync("Agent");
 
         var response = await agent.PostAsync($"/api/offers/{listing.Offers[1].Id}/accept", null);
@@ -107,7 +107,7 @@ public class OfferTests(ApiFactory api)
 
         Assert.Equal((ListingStatus.Sold, listing.Version + 1), (sold.Status, sold.Version));
         Assert.Equal(
-            [("Alex", OfferStatus.Rejected), ("Maria", OfferStatus.Accepted), ("Sam", OfferStatus.Rejected)],
+            [("Aarav", OfferStatus.Rejected), ("Meera", OfferStatus.Accepted), ("Kabir", OfferStatus.Rejected)],
             sold.Offers.Select(o => (o.BuyerName, o.Status)));
         Assert.Equal(OfferStatus.Pending, (await GetListingAsync(other.Id)).Offers[0].Status); // Other listings are untouched.
         await (await SubmitAsync(listing.Id, "Late Buyer")).ShouldBeProblemAsync(HttpStatusCode.Conflict);
@@ -121,7 +121,7 @@ public class OfferTests(ApiFactory api)
     [Fact]
     public async Task Two_agents_accepting_different_offers_at_once_gives_one_success_and_one_409()
     {
-        var listing = await CreateListingAsync("Alex", "Maria");
+        var listing = await CreateListingAsync("Aarav", "Meera");
         var (agentA, agentB) = (await api.CreateClientAsync("Agent", "Agent A"), await api.CreateClientAsync("Agent", "Agent B"));
 
         var requests = await api.WithDbAsync(async db =>
@@ -196,7 +196,7 @@ public class OfferTests(ApiFactory api)
 
         for (var round = 0; round < 8; round++)
         {
-            var listing = await CreateListingAsync("Alex");
+            var listing = await CreateListingAsync("Aarav");
             var offerId = listing.Offers[0].Id;
 
             var responses = await Task.WhenAll(
@@ -219,7 +219,7 @@ public class OfferTests(ApiFactory api)
         {
             var listing = await CreateListingAsync();
 
-            var submit = SubmitAsync(listing.Id, "Alex");
+            var submit = SubmitAsync(listing.Id, "Aarav");
             var delete = agent.DeleteAsync($"/api/listings/{listing.Id}");
             var (submitted, deleted) = (await submit, await delete);
 
@@ -233,7 +233,7 @@ public class OfferTests(ApiFactory api)
     [Fact]
     public async Task Resolved_and_missing_offers_cannot_be_changed()
     {
-        var listing = await CreateListingAsync("Alex");
+        var listing = await CreateListingAsync("Aarav");
         var agent = await api.CreateClientAsync("Agent");
         var url = $"/api/offers/{listing.Offers[0].Id}";
 
@@ -244,7 +244,7 @@ public class OfferTests(ApiFactory api)
         await (await agent.PostAsync($"{url}/accept", null)).ShouldBeProblemAsync(HttpStatusCode.Conflict);
         await (await agent.PostAsync("/api/offers/999999/accept", null)).ShouldBeProblemAsync(HttpStatusCode.NotFound);
         await (await agent.PatchAsync("/api/offers/999999/reject", null)).ShouldBeProblemAsync(HttpStatusCode.NotFound);
-        await (await SubmitAsync(999_999, "Alex")).ShouldBeProblemAsync(HttpStatusCode.NotFound);
+        await (await SubmitAsync(999_999, "Aarav")).ShouldBeProblemAsync(HttpStatusCode.NotFound);
         Assert.Equal(ListingStatus.Active, (await GetListingAsync(listing.Id)).Status);
     }
 }

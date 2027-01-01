@@ -9,15 +9,15 @@ public class ListingTests(ApiFactory api)
 {
     private const int Pool = 1, Gym = 2, Parking = 3, EvCharger = 4, Balcony = 5;
 
-    private static object Body(string title = "Harbour House", string city = "Boston", decimal price = 900_000, int[]? amenityIds = null, int? version = null) =>
+    private static object Body(string title = "Harbour House", string city = "Pune", decimal price = 900_000, int[]? amenityIds = null, int? version = null) =>
         new { title, city, askingPrice = price, amenityIds = amenityIds ?? [], version };
 
-    private static async Task<ListingDetailsDto> CreateAsync(HttpClient agent, int[]? amenityIds = null, string city = "Boston") =>
+    private static async Task<ListingDetailsDto> CreateAsync(HttpClient agent, int[]? amenityIds = null, string city = "Pune") =>
         await (await agent.PostAsJsonAsync("/api/listings", Body(city: city, amenityIds: amenityIds))).ReadAsync<ListingDetailsDto>();
 
     private Task<int> AddOfferAsync(int listingId, OfferStatus status) => api.WithDbAsync(async db =>
     {
-        db.Offers.Add(new Offer { ListingId = listingId, BuyerName = "Alex", OfferAmount = 850_000, Status = status });
+        db.Offers.Add(new Offer { ListingId = listingId, BuyerName = "Aarav", OfferAmount = 850_000, Status = status });
         return await db.SaveChangesAsync();
     });
 
@@ -32,7 +32,7 @@ public class ListingTests(ApiFactory api)
     {
         var agent = await api.CreateClientAsync("Agent");
 
-        var response = await agent.PostAsJsonAsync("/api/listings", Body("  Harbour House ", "Boston", 900_000.505m, [Gym, Pool, Gym]));
+        var response = await agent.PostAsJsonAsync("/api/listings", Body("  Harbour House ", "Pune", 900_000.505m, [Gym, Pool, Gym]));
         var created = await response.ReadAsync<ListingDetailsDto>();
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -59,14 +59,14 @@ public class ListingTests(ApiFactory api)
     }
 
     [Theory]
-    [InlineData("""{ "city": "Boston", "askingPrice": 1000 }""")]
-    [InlineData("""{ "title": "  ", "city": "Boston", "askingPrice": 1000 }""")]
-    [InlineData("""{ "title": "A", "city": "Boston" }""")]
-    [InlineData("""{ "title": "A", "city": "Boston", "askingPrice": 0 }""")]
-    [InlineData("""{ "title": "A", "city": "Boston", "askingPrice": -5 }""")]
-    [InlineData("""{ "title": "A", "city": "Boston", "askingPrice": 99999999999999 }""")]
-    [InlineData("""{ "title": "A\u0000B", "city": "Boston", "askingPrice": 1000 }""")]
-    [InlineData("""{ "title": "A", "city": "Boston", "askingPrice": 1000, "amenityIds": [1, 999] }""")]
+    [InlineData("""{ "city": "Pune", "askingPrice": 1000 }""")]
+    [InlineData("""{ "title": "  ", "city": "Pune", "askingPrice": 1000 }""")]
+    [InlineData("""{ "title": "A", "city": "Pune" }""")]
+    [InlineData("""{ "title": "A", "city": "Pune", "askingPrice": 0 }""")]
+    [InlineData("""{ "title": "A", "city": "Pune", "askingPrice": -5 }""")]
+    [InlineData("""{ "title": "A", "city": "Pune", "askingPrice": 99999999999999 }""")]
+    [InlineData("""{ "title": "A\u0000B", "city": "Pune", "askingPrice": 1000 }""")]
+    [InlineData("""{ "title": "A", "city": "Pune", "askingPrice": 1000, "amenityIds": [1, 999] }""")]
     public async Task Invalid_listings_are_rejected(string body)
     {
         var agent = await api.CreateClientAsync("Agent");
@@ -83,9 +83,9 @@ public class ListingTests(ApiFactory api)
         var listing = await CreateAsync(agent, [Pool, Gym]);
 
         var updated = await (await agent.PutAsJsonAsync($"/api/listings/{listing.Id}",
-            Body("New title", "Denver", 750_000, [Gym, Parking], listing.Version))).ReadAsync<ListingDetailsDto>();
+            Body("New title", "Jaipur", 750_000, [Gym, Parking], listing.Version))).ReadAsync<ListingDetailsDto>();
 
-        Assert.Equal(("New title", "Denver", 750_000m, 2), (updated.Title, updated.City, updated.AskingPrice, updated.Version));
+        Assert.Equal(("New title", "Jaipur", 750_000m, 2), (updated.Title, updated.City, updated.AskingPrice, updated.Version));
         Assert.Equal(["Gym", "Parking"], updated.Amenities.Select(a => a.Name));
         Assert.Equal(listing.CreatedAt, updated.CreatedAt);
     }
@@ -171,8 +171,8 @@ public class ListingTests(ApiFactory api)
     {
         var agent = await api.CreateClientAsync("Agent");
 
-        var listing = await CreateAsync(agent, city: " miami ");
+        var listing = await CreateAsync(agent, city: " mumbai ");
 
-        Assert.Equal("Miami", listing.City);
+        Assert.Equal("Mumbai", listing.City);
     }
 }

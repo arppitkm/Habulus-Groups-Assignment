@@ -36,7 +36,7 @@ public class SeedTests(SeedTests.FreshDatabase api) : IClassFixture<SeedTests.Fr
     [Fact]
     public async Task New_rows_get_an_id_and_a_utc_timestamp_from_the_database()
     {
-        var listing = new Listing { Title = "New home", City = "Boston", AskingPrice = 500_000 };
+        var listing = new Listing { Title = "New home", City = "Pune", AskingPrice = 500_000 };
 
         await api.WithDbAsync(async db =>
         {

@@ -133,7 +133,7 @@ namespace RealEstate.Api.Data.Migrations
                 filter: "\"Status\" = 'Accepted'");
 
             // EF Core cannot model an index on an expression, so this one is written by hand.
-            // lower() makes "Alex" and "alex" the same buyer.
+            // lower() makes "Aarav" and "aarav" the same buyer.
             migrationBuilder.Sql(
                 $"""
                 CREATE UNIQUE INDEX "{AppDbContext.OnePendingOfferPerBuyerIndex}"

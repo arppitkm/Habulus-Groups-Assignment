@@ -16,7 +16,7 @@ public static class ApiClientExtensions
     };
 
     /// <summary>Logs in through the real endpoint and returns a client that sends the token.</summary>
-    public static async Task<HttpClient> CreateClientAsync(this ApiFactory api, string role, string userName = "Alex")
+    public static async Task<HttpClient> CreateClientAsync(this ApiFactory api, string role, string userName = "Aarav")
     {
         var client = api.CreateClient();
         var response = await client.PostAsJsonAsync("/api/auth/login", new { userName, role });
