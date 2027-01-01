@@ -61,3 +61,20 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  docker:
+    name: Docker setup works
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait
+      - name: Use the app through the web container
+        run: |
+          get() { curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors "$@"; }
+          get localhost:8080/api/listings | jq --exit-status '.totalCount == 15'
+          get localhost:8080 | grep --quiet '<div id="root">'
+          get localhost:5080/scalar > /dev/null
+          token=$(get localhost:8080/api/auth/login --json '{"userName":"Priya","role":"Agent"}' | jq --raw-output .token)
+          get localhost:8080/api/analytics/summary --header "Authorization: Bearer $token" | jq --exit-status 'length == 3'
+      - if: failure()
+        run: docker compose logs
